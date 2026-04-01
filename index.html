@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toastmasters Club Tracker</title>
+<style>
+:root {
+  --primary: #004165;
+  --primary-light: #00628f;
+  --accent: #772432;
+  --accent-light: #a33344;
+  --gold: #c8a951;
+  --gold-light: #e6cc73;
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #2d3436;
+  --text-light: #636e72;
+  --border: #dfe6e9;
+  --success: #00b894;
+  --warning: #fdcb6e;
+  --danger: #d63031;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.header h1 .logo { font-size: 1.8rem; }
+.header-actions { display: flex; gap: 0.5rem; }
+
+/* Navigation */
+.nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.nav-btn {
+  padding: 1rem 1.5rem;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-light);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+.nav-btn:hover { color: var(--primary); background: rgba(0,65,101,0.05); }
+.nav-btn.active { color: var(--primary); border-bottom-color: var(--gold); }
+
+/* Main Content */
+.main { padding: 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  text-align: center;
+  border-top: 4px solid var(--gold);
+}
+.stat-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  margin-top: 0.25rem;
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th, td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: var(--bg);
+  font-weight: 700;
+  color: var(--primary);
+  position: sticky;
+  top: 0;
+}
+tr:hover { background: rgba(0,65,101,0.02); }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-gold { background: var(--gold-light); color: #5a4500; }
+.badge-primary { background: #d4eaf5; color: var(--primary); }
+.badge-success { background: #d4f5e9; color: #006644; }
+.badge-accent { background: #f5d4d8; color: var(--accent); }
+.badge-warning { background: #fff3cd; color: #856404; }
+
+/* Buttons */
+.btn {
+  padding: 0.5rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent-light); }
+.btn-gold { background: var(--gold); color: white; }
+.btn-gold:hover { background: var(--gold-light); color: #5a4500; }
+.btn-outline { background: none; border: 2px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #c0392b; }
+
+/* Forms */
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--text-light);
+}
+.form-control {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+.form-control:focus { outline: none; border-color: var(--primary); }
+select.form-control { cursor: pointer; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.modal {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--primary);
+}
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+/* Tabs */
+.tab-section { display: none; }
+.tab-section.active { display: block; }
+
+/* Checkbox grid for attendance */
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.5rem;
+}
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.checkbox-item:hover { background: #e8eef3; }
+.checkbox-item input { cursor: pointer; }
+
+/* Search */
+.search-bar {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.search-bar input {
+  width: 100%;
+  padding: 0.6rem 1rem 0.6rem 2.5rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+.search-bar input:focus { outline: none; border-color: var(--primary); }
+.search-icon {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+}
+
+/* Role assignment row */
+.role-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.role-row select, .role-row input { flex: 1; }
+
+/* Winner highlights */
+.winner-card {
+  padding: 1rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff9e6, #fff3cc);
+  border: 2px solid var(--gold);
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.winner-icon { font-size: 1.5rem; }
+.winner-info h4 { color: var(--primary); font-size: 0.95rem; }
+.winner-info p { color: var(--text-light); font-size: 0.8rem; }
+
+/* Member profile stats */
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.profile-stat {
+  text-align: center;
+  padding: 0.75rem;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.profile-stat .val { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+.profile-stat .lbl { font-size: 0.75rem; color: var(--text-light); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main { padding: 1rem; }
+  .header { padding: 0.75rem 1rem; }
+  .form-row { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Print */
+@media print {
+  .header, .nav, .btn, .search-bar { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-light);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* Filter row */
+.filter-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.filter-row select, .filter-row input {
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span class="logo">🎤</span> Toastmasters Club Tracker</h1>
+  <div class="header-actions">
+    <span id="saveIndicator" style="font-size:0.75rem;opacity:0.8;margin-right:0.5rem"></span>
+    <button class="btn btn-gold" onclick="exportAllData()">📥 Export Data</button>
+    <button class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.3)" onclick="importData()">📤 Import Data</button>
+    <button class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.3)" onclick="resetAllData()">🔄 Reset Data</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="nav-btn" onclick="showTab('members')">👥 Members</button>
+  <button class="nav-btn" onclick="showTab('meetings')">📅 Meetings</button>
+  <button class="nav-btn" onclick="showTab('attendance')">✅ Attendance</button>
+  <button class="nav-btn" onclick="showTab('roles')">🎭 Roles</button>
+  <button class="nav-btn" onclick="showTab('winners')">🏆 Winners</button>
+  <button class="nav-btn" onclick="showTab('pathways')">📈 Pathways</button>
+  <button class="nav-btn" onclick="showTab('reports')">📋 Reports</button>
+</nav>
+
+<div class="main">
+  <!-- ========== DASHBOARD ========== -->
+  <div id="tab-dashboard" class="tab-section active">
+    <div class="stats-grid" id="dashboardStats"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div class="card">
+        <div class="card-title">🏆 Recent Winners</div>
+        <div id="recentWinners"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 Upcoming / Recent Meetings</div>
+        <div id="recentMeetings"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌟 Top Performers</div>
+      <div id="topPerformers"></div>
+    </div>
+  </div>
+
+  <!-- ========== MEMBERS ========== -->
+  <div id="tab-members" class="tab-section">
+    <div class="toolbar">
+      <h2>Club Members</h2>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-primary" onclick="showAddMemberModal()">+ Add Member</button>
+        <button class="btn btn-outline" onclick="importMembersCSV()">📤 Import CSV</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search members..." oninput="renderMembers(this.value)">
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Position</th><th>Member Since</th><th>Pathways</th><th>Meetings</th><th>Roles</th><th>Wins</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="membersTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MEETINGS ========== -->
+  <div id="tab-meetings" class="tab-section">
+    <div class="toolbar">
+      <h2>Weekly Meetings</h2>
+      <button class="btn btn-primary" onclick="showAddMeetingModal()">+ New Meeting</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Meeting #</th><th>Theme</th><th>Attendees</th><th>Roles Assigned</th><th>Winners</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="meetingsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ATTENDANCE ========== -->
+  <div id="tab-attendance" class="tab-section">
+    <div class="toolbar">
+      <h2>Attendance Tracker</h2>
+    </div>
+    <div class="filter-row">
+      <label>Meeting:</label>
+      <select id="attendanceMeetingFilter" class="form-control" style="width:auto" onchange="renderAttendance()">
+        <option value="">-- All Meetings --</option>
+      </select>
+      <label>Member:</label>
+      <select id="attendanceMemberFilter" class="form-control" style="width:auto" onchange="renderAttendance()">
+        <option value="">-- All Members --</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Member</th><th id="attendanceHeaderRow"></th></tr>
+          </thead>
+          <tbody id="attendanceTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">📊 Attendance Summary</div>
+      <div id="attendanceSummary"></div>
+    </div>
+  </div>
+
+  <!-- ========== ROLES ========== -->
+  <div id="tab-roles" class="tab-section">
+    <div class="toolbar">
+      <h2>Role Tracking</h2>
+    </div>
+    <div class="filter-row">
+      <label>Member:</label>
+      <select id="roleMemberFilter" class="form-control" style="width:auto" onchange="renderRoles()">
+        <option value="">-- All Members --</option>
+      </select>
+      <label>Role:</label>
+      <select id="roleTypeFilter" class="form-control" style="width:auto" onchange="renderRoles()">
+        <option value="">-- All Roles --</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Meeting</th><th>Member</th><th>Role</th></tr>
+          </thead>
+          <tbody id="rolesTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">🎭 Role Distribution by Member</div>
+      <div id="roleDistribution"></div>
+    </div>
+  </div>
+
+  <!-- ========== WINNERS ========== -->
+  <div id="tab-winners" class="tab-section">
+    <div class="toolbar">
+      <h2>Weekly Winners</h2>
+    </div>
+    <div class="filter-row">
+      <label>Category:</label>
+      <select id="winnerCategoryFilter" class="form-control" style="width:auto" onchange="renderWinners()">
+        <option value="">-- All Categories --</option>
+        <option value="Best Speaker">Best Speaker</option>
+        <option value="Best Table Topics Speaker">Best Table Topics Speaker</option>
+        <option value="Best Evaluator">Best Evaluator</option>
+      </select>
+      <label>Member:</label>
+      <select id="winnerMemberFilter" class="form-control" style="width:auto" onchange="renderWinners()">
+        <option value="">-- All Members --</option>
+      </select>
+    </div>
+    <div class="card">
+      <div id="winnersGrid"></div>
+      <div class="table-wrap" style="margin-top:1rem">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Meeting</th><th>Category</th><th>Winner</th></tr>
+          </thead>
+          <tbody id="winnersTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">🏅 Win Leaderboard</div>
+      <div id="winLeaderboard"></div>
+    </div>
+  </div>
+
+  <!-- ========== PATHWAYS ========== -->
+  <div id="tab-pathways" class="tab-section">
+    <div class="toolbar">
+      <h2>Pathway & Level Tracking</h2>
+      <button class="btn btn-primary" onclick="showAddPathwayModal()">+ Record Completion</button>
+    </div>
+    <div class="filter-row">
+      <label>Member:</label>
+      <select id="pathwayMemberFilter" class="form-control" style="width:auto" onchange="renderPathways()">
+        <option value="">-- All Members --</option>
+      </select>
+      <label>Pathway:</label>
+      <select id="pathwayTypeFilter" class="form-control" style="width:auto" onchange="renderPathways()">
+        <option value="">-- All Pathways --</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Member</th><th>Pathway</th><th>Level</th><th>Project</th><th>Completed On</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="pathwaysTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">📈 Progress Overview</div>
+      <div id="pathwayProgress"></div>
+    </div>
+  </div>
+
+  <!-- ========== REPORTS ========== -->
+  <div id="tab-reports" class="tab-section">
+    <div class="toolbar">
+      <h2>Reports</h2>
+    </div>
+    <div class="form-row" style="margin-bottom:1rem">
+      <div class="form-group">
+        <label>Report Type</label>
+        <select id="reportType" class="form-control" onchange="generateReport()">
+          <option value="memberSummary">Member Summary Report</option>
+          <option value="attendanceReport">Attendance Report</option>
+          <option value="roleReport">Role Participation Report</option>
+          <option value="winnerReport">Winners Report</option>
+          <option value="pathwayReport">Pathway Progress Report</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>From Date</label>
+        <input type="date" id="reportFromDate" class="form-control" onchange="generateReport()">
+      </div>
+      <div class="form-group">
+        <label>To Date</label>
+        <input type="date" id="reportToDate" class="form-control" onchange="generateReport()">
+      </div>
+    </div>
+    <div class="card" id="reportOutput"></div>
+  </div>
+</div>
+
+<!-- Modal Container -->
+<div id="modalContainer"></div>
+
+<!-- Hidden file input for CSV import -->
+<input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVImport(event)">
+<input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleJSONImport(event)">
+
+<script>
+// ===== DATA STORE =====
+const STORAGE_KEY = 'toastmasters_tracker_data';
+
+const ROLES = [
+  'Toastmaster of the Day', 'General Evaluator', 'Speaker 1', 'Speaker 2', 'Speaker 3',
+  'Evaluator 1', 'Evaluator 2', 'Evaluator 3', 'Table Topics Master',
+  'Timer', 'Ah Counter', 'Grammarian', 'Sergeant at Arms', 'Hot Questions Master',
+  'Wordsmith', 'Thought of the Day', 'Listener'
+];
+
+const WINNER_CATEGORIES = [
+  'Best Speaker', 'Best Table Topics Speaker', 'Best Evaluator'
+];
+
+const PATHWAYS = [
+  'Dynamic Leadership', 'Effective Coaching', 'Engaging Humor',
+  'Innovative Planning', 'Leadership Development', 'Motivational Strategies',
+  'Persuasive Influence', 'Presentation Mastery', 'Strategic Relationships',
+  'Team Collaboration', 'Visionary Communication'
+];
+
+const LEVELS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
+
+function getDefaultData() {
+  return {
+    members: [],
+    meetings: [],
+    attendance: [],  // { meetingId, memberId }
+    roles: [],       // { id, meetingId, memberId, role }
+    winners: [],     // { id, meetingId, memberId, category }
+    pathways: [],    // { id, memberId, pathway, level, project, completionDate }
+    nextId: { member: 1, meeting: 1, role: 1, winner: 1, pathway: 1 }
+  };
+}
+
+let data = loadData();
+
+function loadData() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch(e) { /* ignore parse errors */ }
+  return getDefaultData();
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  // Also save a backup copy with timestamp
+  localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(data));
+  localStorage.setItem(STORAGE_KEY + '_lastSaved', new Date().toISOString());
+  showSaveIndicator();
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('saveIndicator');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = '✅ Saved ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0.7'; }, 2000);
+}
+
+function genId(type) {
+  return data.nextId[type]++;
+}
+
+// ===== TAB NAVIGATION =====
+function showTab(tab) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.textContent.toLowerCase().includes(tab.substring(0, 4))) b.classList.add('active');
+  });
+  refreshTab(tab);
+}
+
+function refreshTab(tab) {
+  switch(tab) {
+    case 'dashboard': renderDashboard(); break;
+    case 'members': renderMembers(); break;
+    case 'meetings': renderMeetings(); break;
+    case 'attendance': renderAttendanceFilters(); renderAttendance(); break;
+    case 'roles': renderRoleFilters(); renderRoles(); break;
+    case 'winners': renderWinnerFilters(); renderWinners(); break;
+    case 'pathways': renderPathwayFilters(); renderPathways(); break;
+    case 'reports': generateReport(); break;
+  }
+}
+
+// ===== MODAL HELPERS =====
+function showModal(html) {
+  document.getElementById('modalContainer').innerHTML =
+    `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+}
+function closeModal() {
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+// ===== MEMBERS =====
+function showAddMemberModal(editId) {
+  const m = editId ? data.members.find(x => x.id === editId) : null;
+  showModal(`
+    <div class="modal-title">${m ? 'Edit' : 'Add'} Member</div>
+    <div class="form-group">
+      <label>Full Name *</label>
+      <input type="text" id="mName" class="form-control" value="${m ? escHtml(m.name) : ''}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="mEmail" class="form-control" value="${m ? escHtml(m.email||'') : ''}">
+      </div>
+      <div class="form-group">
+        <label>Member Since</label>
+        <input type="date" id="mSince" class="form-control" value="${m ? m.joinDate||'' : ''}">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Current Position</label>
+        <select id="mPosition" class="form-control">
+          <option value="">-- None --</option>
+          ${['Club President','Club VP Education','Club VP Membership','Club VP PR','Club Secretary','Club Treasurer','Club Sergeant at Arms']
+            .map(p => `<option value="${p}" ${m && m.position===p?'selected':''}>${p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Pathways Enrolled</label>
+        <select id="mPathwayEnrolled" class="form-control">
+          <option value="No" ${m && m.pathwaysEnrolled==='No'?'selected':''}>No</option>
+          <option value="Yes" ${!m || m.pathwaysEnrolled==='Yes'?'selected':''}>Yes</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember(${editId||'null'})">${m ? 'Update' : 'Add'} Member</button>
+    </div>
+  `);
+}
+
+function saveMember(editId) {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) { alert('Name is required'); return; }
+  const email = document.getElementById('mEmail').value.trim();
+  const joinDate = document.getElementById('mSince').value;
+  const position = document.getElementById('mPosition').value;
+  const pathwaysEnrolled = document.getElementById('mPathwayEnrolled').value;
+
+  if (editId) {
+    const m = data.members.find(x => x.id === editId);
+    Object.assign(m, { name, email, joinDate, position, pathwaysEnrolled });
+  } else {
+    data.members.push({ id: genId('member'), name, email, joinDate, position, pathwaysEnrolled });
+  }
+  saveData();
+  closeModal();
+  renderMembers();
+}
+
+function deleteMember(id) {
+  if (!confirm('Delete this member and all their records?')) return;
+  data.members = data.members.filter(m => m.id !== id);
+  data.attendance = data.attendance.filter(a => a.memberId !== id);
+  data.roles = data.roles.filter(r => r.memberId !== id);
+  data.winners = data.winners.filter(w => w.memberId !== id);
+  data.pathways = data.pathways.filter(p => p.memberId !== id);
+  saveData();
+  renderMembers();
+}
+
+function renderMembers(search) {
+  let members = data.members.slice().sort((a,b) => a.name.localeCompare(b.name));
+  if (search) {
+    const s = search.toLowerCase();
+    members = members.filter(m => m.name.toLowerCase().includes(s));
+  }
+  const tbody = document.getElementById('membersTable');
+  if (!members.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No members found. Add members or import from CSV.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = members.map(m => {
+    const meetings = data.attendance.filter(a => a.memberId === m.id).length;
+    const roles = data.roles.filter(r => r.memberId === m.id).length;
+    const wins = data.winners.filter(w => w.memberId === m.id).length;
+    return `<tr>
+      <td><strong>${escHtml(m.name)}</strong></td>
+      <td>${m.position ? `<span class="badge badge-primary">${m.position}</span>` : '-'}</td>
+      <td>${m.joinDate ? formatDate(m.joinDate) : '-'}</td>
+      <td>${m.pathwaysEnrolled === 'Yes' ? '<span class="badge badge-success">Enrolled</span>' : '<span class="badge badge-warning">No</span>'}</td>
+      <td>${meetings}</td>
+      <td>${roles}</td>
+      <td>${wins > 0 ? `<span class="badge badge-gold">${wins} 🏆</span>` : '0'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="showMemberProfile(${m.id})">👤</button>
+        <button class="btn btn-sm btn-outline" onclick="showAddMemberModal(${m.id})">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMember(${m.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function showMemberProfile(id) {
+  const m = data.members.find(x => x.id === id);
+  if (!m) return;
+  const meetings = data.attendance.filter(a => a.memberId === id).length;
+  const totalMeetings = data.meetings.length;
+  const attPct = totalMeetings > 0 ? Math.round((meetings / totalMeetings) * 100) : 0;
+  const roles = data.roles.filter(r => r.memberId === id);
+  const wins = data.winners.filter(w => w.memberId === id);
+  const paths = data.pathways.filter(p => p.memberId === id);
+
+  const roleCounts = {};
+  roles.forEach(r => { roleCounts[r.role] = (roleCounts[r.role]||0) + 1; });
+
+  const winCounts = {};
+  wins.forEach(w => { winCounts[w.category] = (winCounts[w.category]||0) + 1; });
+
+  showModal(`
+    <div class="modal-title">👤 ${escHtml(m.name)}</div>
+    <p>${m.position ? `<span class="badge badge-primary">${m.position}</span>` : ''} ${m.pathwaysEnrolled === 'Yes' ? '<span class="badge badge-success">Pathways Enrolled</span>' : ''}</p>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="val">${meetings}</div><div class="lbl">Meetings</div></div>
+      <div class="profile-stat"><div class="val">${attPct}%</div><div class="lbl">Attendance</div></div>
+      <div class="profile-stat"><div class="val">${roles.length}</div><div class="lbl">Roles Taken</div></div>
+      <div class="profile-stat"><div class="val">${wins.length}</div><div class="lbl">Awards</div></div>
+      <div class="profile-stat"><div class="val">${paths.length}</div><div class="lbl">Levels Done</div></div>
+    </div>
+    <h4 style="margin:1rem 0 0.5rem">🎭 Roles Breakdown</h4>
+    ${Object.keys(roleCounts).length ? Object.entries(roleCounts).sort((a,b)=>b[1]-a[1]).map(([role,cnt]) =>
+      `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border)">
+        <span>${role}</span><span class="badge badge-primary">${cnt}</span></div>`).join('') : '<p style="color:var(--text-light)">No roles yet</p>'}
+    <h4 style="margin:1rem 0 0.5rem">🏆 Awards</h4>
+    ${Object.keys(winCounts).length ? Object.entries(winCounts).sort((a,b)=>b[1]-a[1]).map(([cat,cnt]) =>
+      `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border)">
+        <span>${cat}</span><span class="badge badge-gold">${cnt}</span></div>`).join('') : '<p style="color:var(--text-light)">No awards yet</p>'}
+    <h4 style="margin:1rem 0 0.5rem">📈 Pathway Progress</h4>
+    ${paths.length ? paths.map(p =>
+      `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border)">
+        <span>${p.pathway} - ${p.level}${p.project ? ' ('+escHtml(p.project)+')' : ''}</span>
+        <span>${formatDate(p.completionDate)}</span></div>`).join('') : '<p style="color:var(--text-light)">No pathway progress yet</p>'}
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  `);
+}
+
+// ===== CSV IMPORT =====
+function importMembersCSV() {
+  document.getElementById('csvFileInput').click();
+}
+
+function handleCSVImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const lines = e.target.result.split('\n');
+      const headers = parseCSVLine(lines[0]);
+      const nameIdx = headers.findIndex(h => h.toLowerCase() === 'name');
+      const emailIdx = headers.findIndex(h => h.toLowerCase() === 'email');
+      const sinceIdx = headers.findIndex(h => h.toLowerCase().includes('member of club since'));
+      const posIdx = headers.findIndex(h => h.toLowerCase().includes('current position'));
+      const pathIdx = headers.findIndex(h => h.toLowerCase().includes('pathways enrolled'));
+
+      let imported = 0;
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i].trim()) continue;
+        const cols = parseCSVLine(lines[i]);
+        const name = cols[nameIdx]?.trim();
+        if (!name) continue;
+        // Skip if member already exists
+        if (data.members.some(m => m.name.toLowerCase() === name.toLowerCase())) continue;
+
+        let joinDate = '';
+        if (sinceIdx >= 0 && cols[sinceIdx]) {
+          const parts = cols[sinceIdx].trim().split(/[-\/]/);
+          if (parts.length === 3) {
+            const [m, d, y] = parts;
+            joinDate = `${y.length === 2 ? '20'+y : y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+          }
+        }
+
+        data.members.push({
+          id: genId('member'),
+          name,
+          email: emailIdx >= 0 ? cols[emailIdx]?.trim() || '' : '',
+          joinDate,
+          position: posIdx >= 0 ? cols[posIdx]?.trim() || '' : '',
+          pathwaysEnrolled: pathIdx >= 0 && cols[pathIdx]?.trim().toLowerCase() === 'yes' ? 'Yes' : 'No'
+        });
+        imported++;
+      }
+      saveData();
+      alert(`Imported ${imported} new members.`);
+      renderMembers();
+    } catch(err) {
+      alert('Error parsing CSV: ' + err.message);
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && i+1 < line.length && line[i+1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current);
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+// ===== MEETINGS =====
+function showAddMeetingModal(editId) {
+  const m = editId ? data.meetings.find(x => x.id === editId) : null;
+  const nextNum = m ? m.meetingNumber : (data.meetings.length > 0 ? Math.max(...data.meetings.map(x=>x.meetingNumber||0)) + 1 : 1);
+  const today = new Date().toISOString().split('T')[0];
+
+  // Prepare attendance checkboxes
+  const attendees = m ? data.attendance.filter(a => a.meetingId === editId).map(a => a.memberId) : [];
+  // Prepare roles
+  const existingRoles = m ? data.roles.filter(r => r.meetingId === editId) : [];
+  // Prepare winners
+  const existingWinners = m ? data.winners.filter(w => w.meetingId === editId) : [];
+
+  const memberOptions = data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+    .map(mb => `<option value="${mb.id}">${escHtml(mb.name)}</option>`).join('');
+
+  showModal(`
+    <div class="modal-title">${m ? 'Edit' : 'New'} Meeting</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" id="mtDate" class="form-control" value="${m ? m.date : today}">
+      </div>
+      <div class="form-group">
+        <label>Meeting #</label>
+        <input type="number" id="mtNum" class="form-control" value="${nextNum}" min="1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Theme</label>
+      <input type="text" id="mtTheme" class="form-control" value="${m ? escHtml(m.theme||'') : ''}">
+    </div>
+
+    <h4 style="margin:1rem 0 0.5rem">✅ Attendance</h4>
+    <div class="checkbox-grid" id="mtAttendanceGrid">
+      ${data.members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(mb =>
+        `<label class="checkbox-item">
+          <input type="checkbox" value="${mb.id}" ${attendees.includes(mb.id)?'checked':''}>
+          ${escHtml(mb.name)}
+        </label>`).join('')}
+    </div>
+
+    <h4 style="margin:1rem 0 0.5rem">🎭 Role Assignments</h4>
+    <div id="mtRolesContainer">
+      ${existingRoles.length ? existingRoles.map((r,i) => roleRowHTML(i, r.role, r.memberId)).join('') : roleRowHTML(0)}
+    </div>
+    <button class="btn btn-sm btn-outline" onclick="addRoleRow()" style="margin-top:0.5rem">+ Add Role</button>
+
+    <h4 style="margin:1rem 0 0.5rem">🏆 Winners</h4>
+    <div id="mtWinnersContainer">
+      ${existingWinners.length ? existingWinners.map((w,i) => winnerRowHTML(i, w.category, w.memberId)).join('') : WINNER_CATEGORIES.map((c,i) => winnerRowHTML(i, c, '')).join('')}
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMeeting(${editId||'null'})">💾 Save Meeting</button>
+    </div>
+  `);
+}
+
+let roleRowCount = 10;
+function roleRowHTML(idx, role, memberId) {
+  const memberOptions = data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+    .map(m => `<option value="${m.id}" ${m.id===memberId?'selected':''}>${escHtml(m.name)}</option>`).join('');
+  return `<div class="role-row" id="roleRow${idx}">
+    <select class="form-control role-select" style="flex:1.2">
+      <option value="">-- Select Role --</option>
+      ${ROLES.map(r => `<option value="${r}" ${r===role?'selected':''}>${r}</option>`).join('')}
+    </select>
+    <select class="form-control role-member" style="flex:1">
+      <option value="">-- Select Member --</option>
+      ${memberOptions}
+    </select>
+    <button class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>
+  </div>`;
+}
+
+function addRoleRow() {
+  const container = document.getElementById('mtRolesContainer');
+  const div = document.createElement('div');
+  div.innerHTML = roleRowHTML(roleRowCount++);
+  container.appendChild(div.firstElementChild);
+}
+
+function winnerRowHTML(idx, category, memberId) {
+  const memberOptions = data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+    .map(m => `<option value="${m.id}" ${m.id===memberId?'selected':''}>${escHtml(m.name)}</option>`).join('');
+  return `<div class="role-row">
+    <select class="form-control winner-category" style="flex:1.2">
+      ${WINNER_CATEGORIES.map(c => `<option value="${c}" ${c===category?'selected':''}>${c}</option>`).join('')}
+    </select>
+    <select class="form-control winner-member" style="flex:1">
+      <option value="">-- Select Winner --</option>
+      ${memberOptions}
+    </select>
+  </div>`;
+}
+
+function saveMeeting(editId) {
+  const date = document.getElementById('mtDate').value;
+  const meetingNumber = parseInt(document.getElementById('mtNum').value) || 1;
+  const theme = document.getElementById('mtTheme').value.trim();
+  if (!date) { alert('Date is required'); return; }
+
+  let meetingId;
+  if (editId) {
+    meetingId = editId;
+    const m = data.meetings.find(x => x.id === editId);
+    Object.assign(m, { date, meetingNumber, theme });
+    // Clear old records for this meeting
+    data.attendance = data.attendance.filter(a => a.meetingId !== editId);
+    data.roles = data.roles.filter(r => r.meetingId !== editId);
+    data.winners = data.winners.filter(w => w.meetingId !== editId);
+  } else {
+    meetingId = genId('meeting');
+    data.meetings.push({ id: meetingId, date, meetingNumber, theme });
+  }
+
+  // Save attendance
+  document.querySelectorAll('#mtAttendanceGrid input[type=checkbox]:checked').forEach(cb => {
+    data.attendance.push({ meetingId, memberId: parseInt(cb.value) });
+  });
+
+  // Save roles
+  document.querySelectorAll('#mtRolesContainer .role-row').forEach(row => {
+    const role = row.querySelector('.role-select')?.value;
+    const memberId = parseInt(row.querySelector('.role-member')?.value);
+    if (role && memberId) {
+      data.roles.push({ id: genId('role'), meetingId, memberId, role });
+    }
+  });
+
+  // Save winners
+  document.querySelectorAll('#mtWinnersContainer .role-row').forEach(row => {
+    const category = row.querySelector('.winner-category')?.value;
+    const memberId = parseInt(row.querySelector('.winner-member')?.value);
+    if (category && memberId) {
+      data.winners.push({ id: genId('winner'), meetingId, memberId, category });
+    }
+  });
+
+  saveData();
+  closeModal();
+  renderMeetings();
+}
+
+function deleteMeeting(id) {
+  if (!confirm('Delete this meeting and all associated records?')) return;
+  data.meetings = data.meetings.filter(m => m.id !== id);
+  data.attendance = data.attendance.filter(a => a.meetingId !== id);
+  data.roles = data.roles.filter(r => r.meetingId !== id);
+  data.winners = data.winners.filter(w => w.meetingId !== id);
+  saveData();
+  renderMeetings();
+}
+
+function renderMeetings() {
+  const meetings = data.meetings.slice().sort((a,b) => b.date.localeCompare(a.date));
+  const tbody = document.getElementById('meetingsTable');
+  if (!meetings.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No meetings recorded yet. Click "+ New Meeting" to add one.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = meetings.map(m => {
+    const attendees = data.attendance.filter(a => a.meetingId === m.id).length;
+    const roles = data.roles.filter(r => r.meetingId === m.id).length;
+    const winners = data.winners.filter(w => w.meetingId === m.id).length;
+    return `<tr>
+      <td>${formatDate(m.date)}</td>
+      <td>#${m.meetingNumber}</td>
+      <td>${escHtml(m.theme||'-')}</td>
+      <td><span class="badge badge-primary">${attendees}</span></td>
+      <td>${roles}</td>
+      <td>${winners > 0 ? `<span class="badge badge-gold">${winners} 🏆</span>` : '0'}</td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="showAddMeetingModal(${m.id})">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteMeeting(${m.id})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== ATTENDANCE =====
+function renderAttendanceFilters() {
+  const meetingSel = document.getElementById('attendanceMeetingFilter');
+  const memberSel = document.getElementById('attendanceMemberFilter');
+  const meetings = data.meetings.slice().sort((a,b) => b.date.localeCompare(a.date));
+  meetingSel.innerHTML = '<option value="">-- All Meetings --</option>' +
+    meetings.map(m => `<option value="${m.id}">#${m.meetingNumber} (${formatDate(m.date)})</option>`).join('');
+  memberSel.innerHTML = '<option value="">-- All Members --</option>' +
+    data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+      .map(m => `<option value="${m.id}">${escHtml(m.name)}</option>`).join('');
+}
+
+function renderAttendance() {
+  const meetingFilter = document.getElementById('attendanceMeetingFilter')?.value;
+  const memberFilter = document.getElementById('attendanceMemberFilter')?.value;
+
+  let meetings = data.meetings.slice().sort((a,b) => a.date.localeCompare(b.date));
+  if (meetingFilter) meetings = meetings.filter(m => m.id === parseInt(meetingFilter));
+
+  let members = data.members.slice().sort((a,b) => a.name.localeCompare(b.name));
+  if (memberFilter) members = members.filter(m => m.id === parseInt(memberFilter));
+
+  // Build header
+  const headerRow = document.getElementById('attendanceHeaderRow');
+  if (!meetings.length || !members.length) {
+    headerRow.innerHTML = '';
+    document.getElementById('attendanceTable').innerHTML =
+      '<tr><td colspan="2" class="empty-state">No data available</td></tr>';
+    document.getElementById('attendanceSummary').innerHTML = '';
+    return;
+  }
+
+  // Rebuild the header row - add th elements for each meeting date
+  const thead = headerRow.parentElement;
+  // Remove all th except first
+  while (thead.children.length > 1) thead.removeChild(thead.lastChild);
+  meetings.forEach(m => {
+    const th = document.createElement('th');
+    th.textContent = `#${m.meetingNumber} (${formatDateShort(m.date)})`;
+    th.style.textAlign = 'center';
+    thead.appendChild(th);
+  });
+  const thTotal = document.createElement('th');
+  thTotal.textContent = 'Total';
+  thTotal.style.textAlign = 'center';
+  thead.appendChild(thTotal);
+  const thPct = document.createElement('th');
+  thPct.textContent = '%';
+  thPct.style.textAlign = 'center';
+  thead.appendChild(thPct);
+
+  const tbody = document.getElementById('attendanceTable');
+  tbody.innerHTML = members.map(mb => {
+    let total = 0;
+    const cells = meetings.map(mt => {
+      const present = data.attendance.some(a => a.meetingId === mt.id && a.memberId === mb.id);
+      if (present) total++;
+      return `<td style="text-align:center">${present ? '✅' : '❌'}</td>`;
+    }).join('');
+    const pct = meetings.length > 0 ? Math.round((total / meetings.length) * 100) : 0;
+    return `<tr><td><strong>${escHtml(mb.name)}</strong></td>${cells}
+      <td style="text-align:center"><strong>${total}/${meetings.length}</strong></td>
+      <td style="text-align:center"><span class="badge ${pct>=75?'badge-success':pct>=50?'badge-warning':'badge-accent'}">${pct}%</span></td></tr>`;
+  }).join('');
+
+  // Summary
+  const summaryDiv = document.getElementById('attendanceSummary');
+  const summaryRows = members.map(mb => {
+    const attended = meetings.filter(mt => data.attendance.some(a => a.meetingId === mt.id && a.memberId === mb.id)).length;
+    const pct = meetings.length > 0 ? Math.round((attended / meetings.length) * 100) : 0;
+    return { name: mb.name, attended, total: meetings.length, pct };
+  }).sort((a,b) => b.pct - a.pct);
+
+  summaryDiv.innerHTML = `<table><thead><tr><th>Member</th><th>Attended</th><th>Total</th><th>Rate</th><th>Bar</th></tr></thead><tbody>
+    ${summaryRows.map(r => `<tr>
+      <td>${escHtml(r.name)}</td><td>${r.attended}</td><td>${r.total}</td>
+      <td><span class="badge ${r.pct>=75?'badge-success':r.pct>=50?'badge-warning':'badge-accent'}">${r.pct}%</span></td>
+      <td><div style="background:var(--border);border-radius:4px;height:12px;width:100px">
+        <div style="background:${r.pct>=75?'var(--success)':r.pct>=50?'var(--warning)':'var(--danger)'};height:100%;width:${r.pct}%;border-radius:4px"></div></div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ===== ROLES =====
+function renderRoleFilters() {
+  const memberSel = document.getElementById('roleMemberFilter');
+  const roleSel = document.getElementById('roleTypeFilter');
+  memberSel.innerHTML = '<option value="">-- All Members --</option>' +
+    data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+      .map(m => `<option value="${m.id}">${escHtml(m.name)}</option>`).join('');
+  roleSel.innerHTML = '<option value="">-- All Roles --</option>' +
+    ROLES.map(r => `<option value="${r}">${r}</option>`).join('');
+}
+
+function renderRoles() {
+  const memberFilter = document.getElementById('roleMemberFilter')?.value;
+  const roleFilter = document.getElementById('roleTypeFilter')?.value;
+
+  let roles = data.roles.slice();
+  if (memberFilter) roles = roles.filter(r => r.memberId === parseInt(memberFilter));
+  if (roleFilter) roles = roles.filter(r => r.role === roleFilter);
+
+  // Enrich with meeting date
+  roles = roles.map(r => {
+    const meeting = data.meetings.find(m => m.id === r.meetingId);
+    const member = data.members.find(m => m.id === r.memberId);
+    return { ...r, date: meeting?.date || '', meetingNum: meeting?.meetingNumber || '', memberName: member?.name || 'Unknown' };
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  const tbody = document.getElementById('rolesTable');
+  if (!roles.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No roles recorded yet</td></tr>';
+  } else {
+    tbody.innerHTML = roles.map(r =>
+      `<tr><td>${formatDate(r.date)}</td><td>#${r.meetingNum}</td><td>${escHtml(r.memberName)}</td>
+       <td><span class="badge badge-primary">${r.role}</span></td></tr>`).join('');
+  }
+
+  // Role distribution
+  const distDiv = document.getElementById('roleDistribution');
+  const memberRoles = {};
+  data.roles.forEach(r => {
+    const member = data.members.find(m => m.id === r.memberId);
+    if (!member) return;
+    if (!memberRoles[member.name]) memberRoles[member.name] = {};
+    memberRoles[member.name][r.role] = (memberRoles[member.name][r.role] || 0) + 1;
+  });
+
+  if (!Object.keys(memberRoles).length) {
+    distDiv.innerHTML = '<p class="empty-state">No data yet</p>';
+    return;
+  }
+
+  const allUsedRoles = [...new Set(data.roles.map(r => r.role))].sort();
+  distDiv.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Member</th>${allUsedRoles.map(r => `<th style="text-align:center;font-size:0.75rem">${r}</th>`).join('')}<th style="text-align:center">Total</th></tr></thead>
+    <tbody>${Object.entries(memberRoles).sort((a,b) => a[0].localeCompare(b[0])).map(([name, roles]) => {
+      const total = Object.values(roles).reduce((s,v)=>s+v, 0);
+      return `<tr><td>${escHtml(name)}</td>${allUsedRoles.map(r =>
+        `<td style="text-align:center">${roles[r] || '-'}</td>`).join('')}<td style="text-align:center"><strong>${total}</strong></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+// ===== WINNERS =====
+function renderWinnerFilters() {
+  const memberSel = document.getElementById('winnerMemberFilter');
+  memberSel.innerHTML = '<option value="">-- All Members --</option>' +
+    data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+      .map(m => `<option value="${m.id}">${escHtml(m.name)}</option>`).join('');
+}
+
+function renderWinners() {
+  const catFilter = document.getElementById('winnerCategoryFilter')?.value;
+  const memberFilter = document.getElementById('winnerMemberFilter')?.value;
+
+  let winners = data.winners.slice();
+  if (catFilter) winners = winners.filter(w => w.category === catFilter);
+  if (memberFilter) winners = winners.filter(w => w.memberId === parseInt(memberFilter));
+
+  winners = winners.map(w => {
+    const meeting = data.meetings.find(m => m.id === w.meetingId);
+    const member = data.members.find(m => m.id === w.memberId);
+    return { ...w, date: meeting?.date || '', meetingNum: meeting?.meetingNumber || '', memberName: member?.name || 'Unknown' };
+  }).sort((a,b) => b.date.localeCompare(a.date));
+
+  // Winner cards for recent
+  const grid = document.getElementById('winnersGrid');
+  const recent = winners.slice(0, 6);
+  grid.innerHTML = recent.length ?
+    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0.5rem">
+      ${recent.map(w => `<div class="winner-card">
+        <div class="winner-icon">🏆</div>
+        <div class="winner-info"><h4>${escHtml(w.memberName)}</h4>
+        <p>${w.category} • #${w.meetingNum} • ${formatDate(w.date)}</p></div>
+      </div>`).join('')}</div>` : '';
+
+  const tbody = document.getElementById('winnersTable');
+  if (!winners.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No winners recorded yet</td></tr>';
+  } else {
+    tbody.innerHTML = winners.map(w =>
+      `<tr><td>${formatDate(w.date)}</td><td>#${w.meetingNum}</td>
+       <td><span class="badge badge-gold">${w.category}</span></td>
+       <td><strong>${escHtml(w.memberName)}</strong></td></tr>`).join('');
+  }
+
+  // Leaderboard
+  const lbDiv = document.getElementById('winLeaderboard');
+  const winCounts = {};
+  data.winners.forEach(w => {
+    const member = data.members.find(m => m.id === w.memberId);
+    if (!member) return;
+    winCounts[member.name] = (winCounts[member.name] || 0) + 1;
+  });
+  const sorted = Object.entries(winCounts).sort((a,b) => b[1] - a[1]);
+  if (!sorted.length) {
+    lbDiv.innerHTML = '<p class="empty-state">No data yet</p>';
+    return;
+  }
+  lbDiv.innerHTML = `<table><thead><tr><th>Rank</th><th>Member</th><th>Wins</th><th>Bar</th></tr></thead><tbody>
+    ${sorted.map(([name, cnt], i) => {
+      const maxW = sorted[0][1];
+      const pct = Math.round((cnt / maxW) * 100);
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+      return `<tr><td>${medal}</td><td><strong>${escHtml(name)}</strong></td>
+        <td><span class="badge badge-gold">${cnt}</span></td>
+        <td><div style="background:var(--border);border-radius:4px;height:12px;width:100px">
+          <div style="background:var(--gold);height:100%;width:${pct}%;border-radius:4px"></div></div></td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+// ===== PATHWAYS =====
+function renderPathwayFilters() {
+  const memberSel = document.getElementById('pathwayMemberFilter');
+  const pathSel = document.getElementById('pathwayTypeFilter');
+  memberSel.innerHTML = '<option value="">-- All Members --</option>' +
+    data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+      .map(m => `<option value="${m.id}">${escHtml(m.name)}</option>`).join('');
+  pathSel.innerHTML = '<option value="">-- All Pathways --</option>' +
+    PATHWAYS.map(p => `<option value="${p}">${p}</option>`).join('');
+}
+
+function showAddPathwayModal(editId) {
+  const p = editId ? data.pathways.find(x => x.id === editId) : null;
+  const memberOptions = data.members.slice().sort((a,b) => a.name.localeCompare(b.name))
+    .map(m => `<option value="${m.id}" ${p && p.memberId===m.id?'selected':''}>${escHtml(m.name)}</option>`).join('');
+
+  showModal(`
+    <div class="modal-title">${p ? 'Edit' : 'Record'} Pathway Completion</div>
+    <div class="form-group">
+      <label>Member *</label>
+      <select id="pwMember" class="form-control">
+        <option value="">-- Select Member --</option>
+        ${memberOptions}
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Pathway *</label>
+        <select id="pwPathway" class="form-control">
+          ${PATHWAYS.map(pw => `<option value="${pw}" ${p && p.pathway===pw?'selected':''}>${pw}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Level *</label>
+        <select id="pwLevel" class="form-control">
+          ${LEVELS.map(l => `<option value="${l}" ${p && p.level===l?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Project Name</label>
+        <input type="text" id="pwProject" class="form-control" value="${p ? escHtml(p.project||'') : ''}">
+      </div>
+      <div class="form-group">
+        <label>Completion Date *</label>
+        <input type="date" id="pwDate" class="form-control" value="${p ? p.completionDate : new Date().toISOString().split('T')[0]}">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePathway(${editId||'null'})">💾 Save</button>
+    </div>
+  `);
+}
+
+function savePathway(editId) {
+  const memberId = parseInt(document.getElementById('pwMember').value);
+  const pathway = document.getElementById('pwPathway').value;
+  const level = document.getElementById('pwLevel').value;
+  const project = document.getElementById('pwProject').value.trim();
+  const completionDate = document.getElementById('pwDate').value;
+  if (!memberId || !pathway || !completionDate) { alert('Please fill required fields'); return; }
+
+  if (editId) {
+    const p = data.pathways.find(x => x.id === editId);
+    Object.assign(p, { memberId, pathway, level, project, completionDate });
+  } else {
+    data.pathways.push({ id: genId('pathway'), memberId, pathway, level, project, completionDate });
+  }
+  saveData();
+  closeModal();
+  renderPathways();
+}
+
+function deletePathway(id) {
+  if (!confirm('Delete this pathway record?')) return;
+  data.pathways = data.pathways.filter(p => p.id !== id);
+  saveData();
+  renderPathways();
+}
+
+function renderPathways() {
+  const memberFilter = document.getElementById('pathwayMemberFilter')?.value;
+  const pathFilter = document.getElementById('pathwayTypeFilter')?.value;
+
+  let paths = data.pathways.slice();
+  if (memberFilter) paths = paths.filter(p => p.memberId === parseInt(memberFilter));
+  if (pathFilter) paths = paths.filter(p => p.pathway === pathFilter);
+
+  paths = paths.map(p => {
+    const member = data.members.find(m => m.id === p.memberId);
+    return { ...p, memberName: member?.name || 'Unknown' };
+  }).sort((a,b) => b.completionDate.localeCompare(a.completionDate));
+
+  const tbody = document.getElementById('pathwaysTable');
+  if (!paths.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No pathway completions recorded yet</td></tr>';
+  } else {
+    tbody.innerHTML = paths.map(p =>
+      `<tr><td>${escHtml(p.memberName)}</td>
+       <td><span class="badge badge-primary">${p.pathway}</span></td>
+       <td><span class="badge badge-success">${p.level}</span></td>
+       <td>${escHtml(p.project||'-')}</td>
+       <td>${formatDate(p.completionDate)}</td>
+       <td>
+         <button class="btn btn-sm btn-outline" onclick="showAddPathwayModal(${p.id})">✏️</button>
+         <button class="btn btn-sm btn-danger" onclick="deletePathway(${p.id})">🗑️</button>
+       </td></tr>`).join('');
+  }
+
+  // Progress overview
+  const progDiv = document.getElementById('pathwayProgress');
+  const memberPaths = {};
+  data.pathways.forEach(p => {
+    const member = data.members.find(m => m.id === p.memberId);
+    if (!member) return;
+    if (!memberPaths[member.name]) memberPaths[member.name] = [];
+    memberPaths[member.name].push(p);
+  });
+
+  if (!Object.keys(memberPaths).length) {
+    progDiv.innerHTML = '<p class="empty-state">No data yet</p>';
+    return;
+  }
+
+  progDiv.innerHTML = `<table><thead><tr><th>Member</th><th>Pathway</th><th>Highest Level</th><th>Completions</th></tr></thead><tbody>
+    ${Object.entries(memberPaths).sort((a,b) => a[0].localeCompare(b[0])).flatMap(([name, paths]) => {
+      const byPathway = {};
+      paths.forEach(p => {
+        if (!byPathway[p.pathway]) byPathway[p.pathway] = [];
+        byPathway[p.pathway].push(p);
+      });
+      return Object.entries(byPathway).map(([pw, pList]) => {
+        const highest = pList.sort((a,b) => b.level.localeCompare(a.level))[0].level;
+        return `<tr><td><strong>${escHtml(name)}</strong></td><td>${pw}</td>
+          <td><span class="badge badge-success">${highest}</span></td>
+          <td>${pList.length}</td></tr>`;
+      });
+    }).join('')}</tbody></table>`;
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const totalMembers = data.members.length;
+  const totalMeetings = data.meetings.length;
+  const totalRoles = data.roles.length;
+  const totalWins = data.winners.length;
+
+  const avgAttendance = totalMeetings > 0
+    ? Math.round(data.attendance.length / totalMeetings)
+    : 0;
+
+  document.getElementById('dashboardStats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${totalMembers}</div><div class="stat-label">Total Members</div></div>
+    <div class="stat-card"><div class="stat-value">${totalMeetings}</div><div class="stat-label">Meetings Held</div></div>
+    <div class="stat-card"><div class="stat-value">${avgAttendance}</div><div class="stat-label">Avg Attendance</div></div>
+    <div class="stat-card"><div class="stat-value">${totalRoles}</div><div class="stat-label">Roles Assigned</div></div>
+    <div class="stat-card"><div class="stat-value">${totalWins}</div><div class="stat-label">Awards Given</div></div>
+    <div class="stat-card"><div class="stat-value">${data.pathways.length}</div><div class="stat-label">Level Completions</div></div>
+  `;
+
+  // Recent winners
+  const recentWinnersDiv = document.getElementById('recentWinners');
+  const recentW = data.winners.map(w => {
+    const meeting = data.meetings.find(m => m.id === w.meetingId);
+    const member = data.members.find(m => m.id === w.memberId);
+    return { ...w, date: meeting?.date||'', memberName: member?.name||'Unknown', meetingNum: meeting?.meetingNumber||'' };
+  }).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+
+  recentWinnersDiv.innerHTML = recentW.length ?
+    recentW.map(w => `<div class="winner-card">
+      <div class="winner-icon">🏆</div>
+      <div class="winner-info"><h4>${escHtml(w.memberName)}</h4>
+      <p>${w.category} • #${w.meetingNum} • ${formatDate(w.date)}</p></div>
+    </div>`).join('') : '<div class="empty-state"><div class="icon">🏆</div><p>No winners yet</p></div>';
+
+  // Recent meetings
+  const recentMeetingsDiv = document.getElementById('recentMeetings');
+  const recentM = data.meetings.slice().sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+  recentMeetingsDiv.innerHTML = recentM.length ?
+    recentM.map(m => {
+      const att = data.attendance.filter(a => a.meetingId === m.id).length;
+      return `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+        <span><strong>#${m.meetingNumber}</strong> ${escHtml(m.theme||'')}</span>
+        <span>${formatDate(m.date)} <span class="badge badge-primary">${att} attendees</span></span>
+      </div>`;
+    }).join('') : '<div class="empty-state"><div class="icon">📅</div><p>No meetings yet</p></div>';
+
+  // Top performers
+  const topDiv = document.getElementById('topPerformers');
+  const memberStats = data.members.map(m => {
+    const attended = data.attendance.filter(a => a.memberId === m.id).length;
+    const roles = data.roles.filter(r => r.memberId === m.id).length;
+    const wins = data.winners.filter(w => w.memberId === m.id).length;
+    const levels = data.pathways.filter(p => p.memberId === m.id).length;
+    const score = attended * 1 + roles * 2 + wins * 5 + levels * 3;
+    return { name: m.name, attended, roles, wins, levels, score };
+  }).filter(m => m.score > 0).sort((a,b) => b.score - a.score).slice(0, 10);
+
+  topDiv.innerHTML = memberStats.length ?
+    `<table><thead><tr><th>Rank</th><th>Member</th><th>Meetings</th><th>Roles</th><th>Wins</th><th>Levels</th><th>Score</th></tr></thead><tbody>
+      ${memberStats.map((m, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i+1);
+        return `<tr><td>${medal}</td><td><strong>${escHtml(m.name)}</strong></td>
+          <td>${m.attended}</td><td>${m.roles}</td><td>${m.wins}</td><td>${m.levels}</td>
+          <td><span class="badge badge-gold">${m.score}</span></td></tr>`;
+      }).join('')}</tbody></table>` : '<div class="empty-state"><div class="icon">🌟</div><p>Start recording meetings to see top performers</p></div>';
+}
+
+// ===== REPORTS =====
+function generateReport() {
+  const type = document.getElementById('reportType')?.value || 'memberSummary';
+  const from = document.getElementById('reportFromDate')?.value || '';
+  const to = document.getElementById('reportToDate')?.value || '';
+  const output = document.getElementById('reportOutput');
+
+  let filteredMeetings = data.meetings.slice();
+  if (from) filteredMeetings = filteredMeetings.filter(m => m.date >= from);
+  if (to) filteredMeetings = filteredMeetings.filter(m => m.date <= to);
+  const meetingIds = new Set(filteredMeetings.map(m => m.id));
+
+  switch(type) {
+    case 'memberSummary': {
+      const rows = data.members.slice().sort((a,b) => a.name.localeCompare(b.name)).map(m => {
+        const attended = data.attendance.filter(a => a.memberId === m.id && meetingIds.has(a.meetingId)).length;
+        const roles = data.roles.filter(r => r.memberId === m.id && meetingIds.has(r.meetingId)).length;
+        const wins = data.winners.filter(w => w.memberId === m.id && meetingIds.has(w.meetingId)).length;
+        const levels = data.pathways.filter(p => p.memberId === m.id).length;
+        const attPct = filteredMeetings.length > 0 ? Math.round((attended / filteredMeetings.length) * 100) : 0;
+        return `<tr><td>${escHtml(m.name)}</td><td>${m.position||'-'}</td><td>${attended}/${filteredMeetings.length}</td>
+          <td>${attPct}%</td><td>${roles}</td><td>${wins}</td><td>${levels}</td></tr>`;
+      });
+      output.innerHTML = `<div class="card-title">📋 Member Summary Report ${from||to?`(${from||'start'} to ${to||'now'})`:''}</div>
+        <div class="table-wrap"><table><thead><tr><th>Member</th><th>Position</th><th>Attended</th><th>Att %</th><th>Roles</th><th>Wins</th><th>Levels</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table></div>`;
+      break;
+    }
+    case 'attendanceReport': {
+      const rows = data.members.slice().sort((a,b) => a.name.localeCompare(b.name)).map(m => {
+        const attended = filteredMeetings.filter(mt => data.attendance.some(a => a.meetingId === mt.id && a.memberId === m.id));
+        const dates = attended.map(mt => formatDate(mt.date)).join(', ');
+        const pct = filteredMeetings.length > 0 ? Math.round((attended.length / filteredMeetings.length) * 100) : 0;
+        return `<tr><td>${escHtml(m.name)}</td><td>${attended.length}</td><td>${filteredMeetings.length}</td>
+          <td><span class="badge ${pct>=75?'badge-success':pct>=50?'badge-warning':'badge-accent'}">${pct}%</span></td>
+          <td style="font-size:0.8rem">${dates||'-'}</td></tr>`;
+      });
+      output.innerHTML = `<div class="card-title">📋 Attendance Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Member</th><th>Attended</th><th>Total</th><th>Rate</th><th>Dates</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table></div>`;
+      break;
+    }
+    case 'roleReport': {
+      const roles = data.roles.filter(r => meetingIds.has(r.meetingId)).map(r => {
+        const meeting = data.meetings.find(m => m.id === r.meetingId);
+        const member = data.members.find(m => m.id === r.memberId);
+        return { date: meeting?.date||'', memberName: member?.name||'Unknown', role: r.role, meetingNum: meeting?.meetingNumber||'' };
+      }).sort((a,b) => b.date.localeCompare(a.date));
+      output.innerHTML = `<div class="card-title">📋 Role Participation Report (${roles.length} entries)</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Meeting</th><th>Member</th><th>Role</th></tr></thead>
+        <tbody>${roles.map(r => `<tr><td>${formatDate(r.date)}</td><td>#${r.meetingNum}</td>
+          <td>${escHtml(r.memberName)}</td><td><span class="badge badge-primary">${r.role}</span></td></tr>`).join('')}</tbody></table></div>`;
+      break;
+    }
+    case 'winnerReport': {
+      const wins = data.winners.filter(w => meetingIds.has(w.meetingId)).map(w => {
+        const meeting = data.meetings.find(m => m.id === w.meetingId);
+        const member = data.members.find(m => m.id === w.memberId);
+        return { date: meeting?.date||'', memberName: member?.name||'Unknown', category: w.category, meetingNum: meeting?.meetingNumber||'' };
+      }).sort((a,b) => b.date.localeCompare(a.date));
+      output.innerHTML = `<div class="card-title">📋 Winners Report (${wins.length} awards)</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Meeting</th><th>Category</th><th>Winner</th></tr></thead>
+        <tbody>${wins.map(w => `<tr><td>${formatDate(w.date)}</td><td>#${w.meetingNum}</td>
+          <td><span class="badge badge-gold">${w.category}</span></td><td><strong>${escHtml(w.memberName)}</strong></td></tr>`).join('')}</tbody></table></div>`;
+      break;
+    }
+    case 'pathwayReport': {
+      const paths = data.pathways.map(p => {
+        const member = data.members.find(m => m.id === p.memberId);
+        return { ...p, memberName: member?.name||'Unknown' };
+      }).sort((a,b) => a.memberName.localeCompare(b.memberName));
+      output.innerHTML = `<div class="card-title">📋 Pathway Progress Report (${paths.length} completions)</div>
+        <div class="table-wrap"><table><thead><tr><th>Member</th><th>Pathway</th><th>Level</th><th>Project</th><th>Date</th></tr></thead>
+        <tbody>${paths.map(p => `<tr><td>${escHtml(p.memberName)}</td><td>${p.pathway}</td>
+          <td><span class="badge badge-success">${p.level}</span></td><td>${escHtml(p.project||'-')}</td>
+          <td>${formatDate(p.completionDate)}</td></tr>`).join('')}</tbody></table></div>`;
+      break;
+    }
+  }
+}
+
+// ===== EXPORT / IMPORT =====
+function exportAllData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `toastmasters-data-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  document.getElementById('jsonFileInput').click();
+}
+
+function handleJSONImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.members || !imported.meetings) {
+        alert('Invalid data file');
+        return;
+      }
+      if (confirm('This will replace all current data. Continue?')) {
+        data = imported;
+        saveData();
+        renderDashboard();
+        alert('Data imported successfully!');
+      }
+    } catch(err) {
+      alert('Error parsing file: ' + err.message);
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (!confirm('This will clear ALL data (members, meetings, attendance, roles, winners, pathways) and reload the default member list. Continue?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  data = getDefaultData();
+  location.reload();
+}
+
+// ===== UTILITIES =====
+function escHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  try {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch { return dateStr; }
+}
+
+function formatDateShort(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  } catch { return dateStr; }
+}
+
+// ===== DATA PROTECTION =====
+// Warn before closing if a modal is open
+window.addEventListener('beforeunload', function(e) {
+  const modal = document.querySelector('.modal-overlay');
+  if (modal) {
+    e.preventDefault();
+    e.returnValue = 'You have unsaved changes in the form. Are you sure you want to leave?';
+    return e.returnValue;
+  }
+});
+
+// Auto-backup: save a timestamped backup every 30 seconds if data changed
+let lastBackupHash = '';
+setInterval(() => {
+  const currentHash = JSON.stringify(data);
+  if (currentHash !== lastBackupHash) {
+    localStorage.setItem(STORAGE_KEY + '_autobackup', currentHash);
+    localStorage.setItem(STORAGE_KEY + '_autobackup_time', new Date().toISOString());
+    lastBackupHash = currentHash;
+  }
+}, 30000);
+
+// On load, check if backup is newer than main data (crash recovery)
+function checkForRecovery() {
+  const backupTime = localStorage.getItem(STORAGE_KEY + '_autobackup_time');
+  const lastSaved = localStorage.getItem(STORAGE_KEY + '_lastSaved');
+  if (backupTime && lastSaved && backupTime > lastSaved) {
+    const backup = localStorage.getItem(STORAGE_KEY + '_autobackup');
+    if (backup && confirm('A more recent auto-backup was found. Restore it?')) {
+      data = JSON.parse(backup);
+      saveData();
+    }
+  }
+}
+
+// ===== INITIAL LOAD =====
+document.addEventListener('DOMContentLoaded', () => {
+  // Auto-import members if no members exist
+  if (data.members.length === 0) {
+    const csvMembers = [
+      // From club roster - Image 2 (existing/core members)
+      { name: "Eswara Amirthan Sivaprakasam", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Keshava Raj", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Mohamed Azarudeen", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Arshiya Amreen Kaleem Basha", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Yuvaraja Dwarakanathan", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Lakshmi Aishwarya", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Vetrivel Ramamurthi", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Saravanan M", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Divyalakshmi Marimuthu", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Ratheesh Mahalingam", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Hemalakshmi Selvaraj", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Taarikaa Alahari", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Bharathi Karunakaran", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Vishaal S M", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Sivapriyan Sivakumar", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Elakkeya Sargunam", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Porkowshalya Prabhu", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "K.K Ajaykarthi", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Jahir Husain", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      // From club roster - Image 1
+      { name: "Karthic J", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Karthick P R", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Manimozhy Kishore", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Gokul Ganesharan", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Abirami P", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Snehaji N", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Prathyusha Narayanan", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Vimal Janagapathi", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Raguraman Kalimuthu", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Amit Kumar", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Sowmithaa Sri S", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Ajith Kumar A J", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Ramakrishnaiah", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Vengatraman M", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Avinash", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Sindhu R", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "J Joveen", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Srikrishnan V", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Ashik Abdullah S", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" },
+      { name: "Gajalakshmi P", email: "", joinDate: "", position: "", pathwaysEnrolled: "Yes" }
+    ];
+    csvMembers.forEach(m => {
+      data.members.push({ id: genId('member'), ...m });
+    });
+    saveData();
+  }
+
+  checkForRecovery();
+  lastBackupHash = JSON.stringify(data);
+  showSaveIndicator();
+  renderDashboard();
+});
+</script>
+</body>
+</html>
